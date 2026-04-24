@@ -1,0 +1,401 @@
+@if (loading()) {
+  <div class="spinner-wrap"><mat-spinner /></div>
+} @else if (agreement(); as a) {
+
+  <!-- ── Header institucional ────────────────────────────────────────────── -->
+  <header class="agreement-header">
+    <a mat-icon-button routerLink="/agreements" aria-label="Volver al listado">
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+    <div class="agreement-title">
+      <p class="eyebrow">Convenio de práctica profesional</p>
+      <h1>Convenio N° {{ a.id }}</h1>
+      <p class="subtitle">{{ a.studentName }} · {{ a.companyName }}</p>
+    </div>
+    @if (statusMeta(); as meta) {
+      <span class="status-chip" [attr.data-tone]="meta.tone">
+        <mat-icon>circle</mat-icon>
+        {{ meta.label }}
+      </span>
+    }
+  </header>
+
+  <!-- ── Stepper del workflow ────────────────────────────────────────────── -->
+  <nav class="workflow" aria-label="Progreso del convenio">
+    <ol class="workflow-steps">
+      @for (step of workflowSteps(); track step.key; let last = $last) {
+        <li class="workflow-step" [attr.data-state]="step.state">
+          <span class="workflow-marker">
+            <mat-icon>
+              {{ step.state === 'done' ? 'check' : step.icon }}
+            </mat-icon>
+          </span>
+          <span class="workflow-label">{{ step.label }}</span>
+          @if (!last) { <span class="workflow-connector" aria-hidden="true"></span> }
+        </li>
+      }
+    </ol>
+  </nav>
+
+  <!-- ── Aviso de rechazo / devolución ───────────────────────────────────── -->
+  @if (a.rejectionReason) {
+    <div class="notice notice-danger" role="alert">
+      <mat-icon>report</mat-icon>
+      <div>
+        <strong>
+          {{ a.status === 'DRAFT' ? 'Devuelto para corrección' : 'Convenio rechazado' }}
+        </strong>
+        <p>{{ a.rejectionReason }}</p>
+      </div>
+    </div>
+  }
+
+  <!-- ── Aviso de CV pendiente (estudiante + borrador) ───────────────────── -->
+  @if (needsCvUpload()) {
+    <div class="notice notice-info" role="status">
+      <mat-icon>info</mat-icon>
+      <div>
+        <strong>Falta tu hoja de vida.</strong>
+        <p>Súbela en la sección "Documentos del estudiante" antes de enviar el convenio a revisión.</p>
+      </div>
+    </div>
+  }
+
+  <!-- ── Partes del convenio ─────────────────────────────────────────────── -->
+  <mat-card class="section-card">
+    <mat-card-header>
+      <mat-card-title>Partes del convenio</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="parties-grid">
+        <article class="party">
+          <span class="party-role">Estudiante</span>
+          <span class="party-name">{{ a.studentName }}</span>
+        </article>
+        <article class="party">
+          <span class="party-role">Entidad receptora</span>
+          <span class="party-name">{{ a.companyName }}</span>
+        </article>
+        <article class="party">
+          <span class="party-role">Asesor académico</span>
+          <span class="party-name">{{ a.academicAdvisorEmail ?? '—' }}</span>
+        </article>
+        <article class="party">
+          <span class="party-role">Tutor de la empresa</span>
+          <span class="party-name">{{ a.companyRepEmail ?? '—' }}</span>
+        </article>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- ── Condiciones pactadas ────────────────────────────────────────────── -->
+  <mat-card class="section-card">
+    <mat-card-header>
+      <mat-card-title>Condiciones pactadas</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <dl class="terms">
+        <div><dt>Modalidad</dt>             <dd>{{ modalityLabel() }}</dd></div>
+        <div><dt>Componente</dt>            <dd>{{ componentLabel() }}</dd></div>
+        <div><dt>Tipo de contrato</dt>      <dd>{{ contractLabel() }}</dd></div>
+        <div><dt>Período</dt>
+          <dd>
+            {{ a.startDate | date:'mediumDate' }} — {{ a.endDate | date:'mediumDate' }}
+            @if (durationMonths() !== null) {
+              <span class="muted">({{ durationMonths() }} meses)</span>
+            }
+          </dd>
+        </div>
+        <div><dt>Dedicación semanal</dt>
+          <dd>
+            {{ a.weeklyHours }} h
+            @if (totalHours()) { <span class="muted">· ~{{ totalHours() }} h totales</span> }
+          </dd>
+        </div>
+        <div><dt>Compensación mensual</dt>  <dd>$ {{ a.monthlyStipend | number }} COP</dd></div>
+      </dl>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- ── Documentos de la empresa ────────────────────────────────────────── -->
+  <mat-card class="section-card">
+    <mat-card-header>
+      <mat-card-title>Documentos de la empresa</mat-card-title>
+      <span class="progress-pill" [class.complete]="companyDocsProgress().complete">
+        {{ companyDocsProgress().uploaded }} / {{ companyDocsProgress().total }}
+      </span>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-progress-bar mode="determinate" [value]="companyDocsProgress().percent" />
+      <ul class="doc-list">
+        @for (type of COMPANY_DOCS; track type) {
+          <li class="doc-item" [class.done]="isDocUploaded(type)">
+            <mat-icon class="doc-status-icon">
+              {{ isDocUploaded(type) ? 'task_alt' : 'radio_button_unchecked' }}
+            </mat-icon>
+            <div class="doc-meta">
+              <span class="doc-label">{{ docConfig[type].label }}</span>
+              @if (uploadedDocument(type); as d) {
+                <span class="doc-detail">
+                  {{ d.originalName ?? '—' }} · {{ d.uploadedAt | date:'short' }}
+                </span>
+              }
+            </div>
+            <div class="doc-actions">
+              @if (isDocUploaded(type)) {
+                <button mat-icon-button (click)="downloadUploadedDoc(type)"
+                        matTooltip="Descargar" aria-label="Descargar documento">
+                  <mat-icon>download</mat-icon>
+                </button>
+              }
+              @if (canUploadDoc(type)) {
+                <input #fi type="file" accept=".pdf"
+                       (change)="onFileSelected(type, $event)" hidden />
+                <button mat-stroked-button (click)="fi.click()"
+                        [disabled]="uploadingDoc() === type">
+                  {{ isDocUploaded(type) ? 'Reemplazar' : 'Subir' }}
+                </button>
+                @if (selectedFiles()[type]) {
+                  <button mat-flat-button color="primary" (click)="uploadDoc(type)"
+                          [disabled]="uploadingDoc() === type">
+                    @if (uploadingDoc() === type) {
+                      <mat-spinner diameter="16" />
+                    } @else {
+                      Confirmar
+                    }
+                  </button>
+                }
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- ── Documentos del estudiante ───────────────────────────────────────── -->
+  <mat-card class="section-card">
+    <mat-card-header>
+      <mat-card-title>Documentos del estudiante</mat-card-title>
+      <span class="progress-pill" [class.complete]="studentDocsProgress().complete">
+        {{ studentDocsProgress().uploaded }} / {{ studentDocsProgress().total }}
+      </span>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-progress-bar mode="determinate" [value]="studentDocsProgress().percent" />
+      <ul class="doc-list">
+        @for (type of STUDENT_DOCS; track type) {
+          <li class="doc-item" [class.done]="isDocUploaded(type)">
+            <mat-icon class="doc-status-icon">
+              {{ isDocUploaded(type) ? 'task_alt' : 'radio_button_unchecked' }}
+            </mat-icon>
+            <div class="doc-meta">
+              <span class="doc-label">{{ docConfig[type].label }}</span>
+              @if (uploadedDocument(type); as d) {
+                <span class="doc-detail">
+                  {{ d.originalName ?? '—' }} · {{ d.uploadedAt | date:'short' }}
+                </span>
+              }
+            </div>
+            <div class="doc-actions">
+              @if (isDocUploaded(type)) {
+                <button mat-icon-button (click)="downloadUploadedDoc(type)"
+                        matTooltip="Descargar" aria-label="Descargar documento">
+                  <mat-icon>download</mat-icon>
+                </button>
+              }
+              @if (canUploadDoc(type)) {
+                <input #fi type="file" accept=".pdf"
+                       (change)="onFileSelected(type, $event)" hidden />
+                <button mat-stroked-button (click)="fi.click()"
+                        [disabled]="uploadingDoc() === type">
+                  {{ isDocUploaded(type) ? 'Reemplazar' : 'Subir' }}
+                </button>
+                @if (selectedFiles()[type]) {
+                  <button mat-flat-button color="primary" (click)="uploadDoc(type)"
+                          [disabled]="uploadingDoc() === type">
+                    @if (uploadingDoc() === type) {
+                      <mat-spinner diameter="16" />
+                    } @else {
+                      Confirmar
+                    }
+                  </button>
+                }
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- ── Evaluación académica ────────────────────────────────────────────── -->
+  @if (a.status === 'EVALUATION' || a.status === 'FINISHED') {
+    <mat-card class="section-card">
+      <mat-card-header>
+        <mat-card-title>Evaluación académica</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="grades">
+          <div class="grade-cell">
+            <span class="grade-label">Nota del asesor académico</span>
+            <span class="grade-value">{{ a.advisorGrade ?? '—' }}</span>
+            <span class="grade-sub">Sobre 5.0 · 50 %</span>
+          </div>
+          <div class="grade-cell">
+            <span class="grade-label">Nota del tutor de empresa</span>
+            <span class="grade-value">{{ a.companyGrade ?? '—' }}</span>
+            <span class="grade-sub">Sobre 5.0 · 50 %</span>
+          </div>
+          <div class="grade-cell grade-final">
+            <span class="grade-label">Nota definitiva</span>
+            <span class="grade-value">{{ a.finalGrade ?? '—' }}</span>
+            <span class="grade-sub">Promedio ponderado</span>
+          </div>
+        </div>
+
+        @if (a.status === 'EVALUATION' && (isAdvisor() || isCompanyTutor())) {
+          @if ((isAdvisor() && a.advisorGrade === null) || (isCompanyTutor() && a.companyGrade === null)) {
+            <div class="grade-form">
+              <mat-form-field appearance="outline" class="grade-field">
+                <mat-label>Tu calificación (0.0 – 5.0)</mat-label>
+                <input matInput type="number" min="0" max="5" step="0.1"
+                       [value]="gradeValue()"
+                       (input)="gradeValue.set(+$any($event.target).value)" />
+              </mat-form-field>
+              <button mat-flat-button color="primary" (click)="submitGrade()"
+                      [disabled]="submittingGrade() || gradeValue() === null">
+                @if (submittingGrade()) {
+                  <mat-spinner diameter="20" />
+                } @else {
+                  Enviar calificación
+                }
+              </button>
+            </div>
+          }
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- ── Constancia de culminación ───────────────────────────────────────── -->
+  @if (a.status === 'FINISHED') {
+    <mat-card class="section-card">
+      <mat-card-header>
+        <mat-card-title>Constancia de culminación</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if (isCertificateApproved()) {
+          <p class="certificate-status">
+            <mat-icon>verified</mat-icon>
+            Aprobada por coordinación el
+            <strong>{{ a.certificateApprovedAt | date:'longDate' }}</strong>.
+          </p>
+        } @else {
+          <p class="certificate-status pending">
+            <mat-icon>hourglass_empty</mat-icon>
+            Pendiente de aprobación por la coordinación académica.
+          </p>
+        }
+
+        <div class="certificate-actions">
+          @if (canApproveCertificate()) {
+            <button mat-flat-button color="primary" (click)="approveCertificate()"
+                    [disabled]="actionLoading()">
+              <mat-icon>verified</mat-icon> Aprobar constancia
+            </button>
+          }
+          @if (canDownloadCertificate()) {
+            <button mat-flat-button color="primary" (click)="downloadCertificate()">
+              <mat-icon>workspace_premium</mat-icon> Descargar constancia
+            </button>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- ── Visitas (acceso rápido para asesor / coord.) ────────────────────── -->
+  @if (
+    (a.status === 'ACTIVE' || a.status === 'EVALUATION' || a.status === 'FINISHED') &&
+    (isAdvisor() || isCoordinator() || auth.role() === 'ADMIN')
+  ) {
+    <mat-card class="section-card">
+      <mat-card-header>
+        <mat-card-title>Visitas del asesor académico</mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="visits-card-content">
+        <p class="muted">
+          Registro de seguimiento. Se requieren al menos 3 visitas para iniciar la fase de evaluación.
+        </p>
+        <a mat-stroked-button [routerLink]="['/agreements', a.id, 'visits']">
+          <mat-icon>event</mat-icon> Gestionar visitas
+        </a>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- ── Error global ─────────────────────────────────────────────────────── -->
+  @if (error()) {
+    <p class="error-inline" role="alert">{{ error() }}</p>
+  }
+
+  <!-- ── Acciones del workflow (footer bar) ──────────────────────────────── -->
+  <footer class="action-bar">
+    <div class="action-group primary">
+      @if (a.status === 'DRAFT' && isStudent()) {
+        <button mat-flat-button color="primary" (click)="submit()"
+                [disabled]="actionLoading()">
+          <mat-icon>send</mat-icon> Enviar a revisión
+        </button>
+      }
+      @if (a.status === 'ADMIN_REVIEW' && isSecretary()) {
+        <button mat-flat-button color="primary" (click)="approve()"
+                [disabled]="actionLoading()">
+          <mat-icon>check_circle</mat-icon> Aprobar
+        </button>
+      }
+      @if (a.status === 'COORDINATION_REVIEW' && isCoordinator()) {
+        <button mat-flat-button color="primary" (click)="endorse()"
+                [disabled]="actionLoading()">
+          <mat-icon>gavel</mat-icon> Avalar
+        </button>
+      }
+      @if (a.status === 'ACTIVE' && (isCoordinator() || auth.role() === 'ADMIN')) {
+        <button mat-flat-button color="primary"
+                (click)="startEvaluation()"
+                [disabled]="actionLoading() || !canStartEvaluation()"
+                [matTooltip]="!canStartEvaluation() ? 'Se requieren al menos 3 visitas registradas' : ''">
+          <mat-icon>grading</mat-icon> Iniciar evaluación
+        </button>
+      }
+    </div>
+
+    <div class="action-group secondary">
+      @if (canDownloadSignedPdf()) {
+        <button mat-stroked-button (click)="downloadSignedPdf()">
+          <mat-icon>description</mat-icon> Descargar PDF firmado
+        </button>
+      }
+    </div>
+
+    @if ((a.status === 'ADMIN_REVIEW' && isSecretary()) ||
+         (a.status === 'COORDINATION_REVIEW' && isCoordinator())) {
+      <div class="action-group danger">
+        <mat-form-field appearance="outline" class="reason-field">
+          <mat-label>Motivo</mat-label>
+          <input matInput
+                 [value]="rejectionReason()"
+                 (input)="rejectionReason.set($any($event.target).value)" />
+        </mat-form-field>
+        <button mat-stroked-button class="danger-btn" (click)="reject()"
+                [disabled]="actionLoading() || !rejectionReason()">
+          <mat-icon>block</mat-icon>
+          {{ a.status === 'ADMIN_REVIEW' ? 'Devolver al estudiante' : 'Rechazar' }}
+        </button>
+      </div>
+    }
+
+    @if (actionLoading()) { <mat-spinner diameter="24" /> }
+  </footer>
+}

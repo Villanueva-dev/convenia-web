@@ -1,0 +1,11 @@
+.auth-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: var(--mat-sys-surface-container);
+}
+
+.auth-card { width: 100%; max-width: 400px; padding: 16px; }
+.full-width { width: 100%; margin-bottom: 12px; }
+.error-text { color: var(--mat-sys-error); font-size: 14px; margin-bottom: 8px; }

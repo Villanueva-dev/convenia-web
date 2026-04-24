@@ -1,0 +1,75 @@
+<mat-sidenav-container class="sidenav-container">
+  <mat-sidenav mode="side" opened class="sidenav">
+
+    <!-- ── Brand / header ─────────────────────────────────────────────── -->
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <mat-icon>school</mat-icon>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">Convenia</span>
+        <span class="brand-role">{{ roleLabel() }}</span>
+      </div>
+    </header>
+
+    <!-- ── Navegación principal ──────────────────────────────────────── -->
+    <nav class="nav">
+      <mat-nav-list>
+        <a mat-list-item routerLink="/agreements" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>description</mat-icon>
+          <span matListItemTitle>Convenios</span>
+        </a>
+        @if (canManageCompanies()) {
+          <a mat-list-item routerLink="/companies" routerLinkActive="active-link">
+            <mat-icon matListItemIcon>business</mat-icon>
+            <span matListItemTitle>Empresas</span>
+          </a>
+        }
+        @if (canManageUsers()) {
+          <a mat-list-item routerLink="/users" routerLinkActive="active-link">
+            <mat-icon matListItemIcon>manage_accounts</mat-icon>
+            <span matListItemTitle>Usuarios</span>
+          </a>
+        }
+      </mat-nav-list>
+    </nav>
+
+    <!-- ── User card / footer ─────────────────────────────────────────── -->
+    <footer class="user-card">
+      <div class="user-row">
+        <div class="avatar" aria-hidden="true">{{ userInitial() }}</div>
+        <div class="user-info">
+          <span class="user-name" [title]="userLabel()">{{ userLabel() }}</span>
+          <span class="user-email" [title]="auth.user()?.email">
+            {{ auth.user()?.email }}
+          </span>
+        </div>
+      </div>
+
+      <div class="user-actions">
+        <button
+          mat-icon-button
+          class="action-btn"
+          [attr.aria-label]="theme.isDark() ? 'Activar modo claro' : 'Activar modo oscuro'"
+          [matTooltip]="theme.isDark() ? 'Modo claro' : 'Modo oscuro'"
+          (click)="theme.toggle()"
+        >
+          <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          class="action-btn"
+          aria-label="Cerrar sesión"
+          matTooltip="Cerrar sesión"
+          (click)="auth.logout()"
+        >
+          <mat-icon>logout</mat-icon>
+        </button>
+      </div>
+    </footer>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="main-content">
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>

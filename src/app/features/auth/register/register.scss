@@ -1,0 +1,13 @@
+.register-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  background-color: var(--mat-sys-surface-container);
+}
+
+mat-card { width: 100%; max-width: 480px; }
+mat-card-content { padding-top: 16px; }
+.full-width { width: 100%; margin-bottom: 8px; }
+.error-msg { color: var(--mat-sys-error); font-size: 13px; margin: 8px 0; }

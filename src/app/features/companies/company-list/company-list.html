@@ -1,0 +1,108 @@
+<div class="page-header">
+  <h1>Empresas</h1>
+  @if (!showForm()) {
+    <button mat-flat-button color="primary" (click)="startCreate()">
+      <mat-icon>add</mat-icon> Nueva empresa
+    </button>
+  }
+</div>
+
+@if (showForm()) {
+  <mat-card class="form-card">
+    <mat-card-header><mat-card-title>{{ formTitle() }}</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Razón social</mat-label>
+            <input matInput formControlName="legalName" required />
+            @if (form.controls.legalName.touched && form.controls.legalName.hasError('required')) {
+              <mat-error>La razón social es obligatoria</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>NIT</mat-label>
+            <input matInput formControlName="nit" required />
+            @if (isEditing()) {
+              <mat-hint>El NIT no se puede modificar.</mat-hint>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Representante legal</mat-label>
+            <input matInput formControlName="representativeName" required />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Correo representante</mat-label>
+            <input matInput type="email" formControlName="representativeEmail" required />
+            @if (form.controls.representativeEmail.touched && form.controls.representativeEmail.hasError('email')) {
+              <mat-error>Correo inválido</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        @if (error()) {
+          <p class="error-msg" role="alert">{{ error() }}</p>
+        }
+
+        <div class="form-actions">
+          <button mat-stroked-button type="button" (click)="cancel()">Cancelar</button>
+          <button mat-flat-button color="primary" type="submit"
+                  [disabled]="form.invalid || saving()">
+            @if (saving()) {
+              <mat-spinner diameter="20" />
+            } @else {
+              {{ isEditing() ? 'Guardar cambios' : 'Crear empresa' }}
+            }
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}
+
+@if (loading()) {
+  <div class="spinner-wrap"><mat-spinner /></div>
+} @else {
+  <mat-table [dataSource]="companies()" class="mat-elevation-z2">
+    <ng-container matColumnDef="legalName">
+      <mat-header-cell *matHeaderCellDef>Razón social</mat-header-cell>
+      <mat-cell *matCellDef="let c">{{ c.legalName }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="nit">
+      <mat-header-cell *matHeaderCellDef>NIT</mat-header-cell>
+      <mat-cell *matCellDef="let c">{{ c.nit }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="representativeName">
+      <mat-header-cell *matHeaderCellDef>Representante</mat-header-cell>
+      <mat-cell *matCellDef="let c">{{ c.representativeName }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="representativeEmail">
+      <mat-header-cell *matHeaderCellDef>Correo</mat-header-cell>
+      <mat-cell *matCellDef="let c">{{ c.representativeEmail }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <mat-header-cell *matHeaderCellDef class="actions-col">Acciones</mat-header-cell>
+      <mat-cell *matCellDef="let c" class="actions-col">
+        <button mat-icon-button (click)="startEdit(c)"
+                matTooltip="Editar" aria-label="Editar empresa"
+                [disabled]="isEditing() && editingId() === c.id">
+          <mat-icon>edit</mat-icon>
+        </button>
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="columns" />
+    <mat-row *matRowDef="let row; columns: columns;" />
+  </mat-table>
+
+  @if (companies().length === 0) {
+    <p class="empty-msg">No hay empresas registradas.</p>
+  }
+}

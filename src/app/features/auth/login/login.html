@@ -1,0 +1,29 @@
+<div class="auth-container">
+  <mat-card class="auth-card">
+    <mat-card-header>
+      <mat-card-title>Convenia</mat-card-title>
+      <mat-card-subtitle>Iniciar sesión</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput formControlName="email" type="email" autocomplete="email" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Contraseña</mat-label>
+          <input matInput formControlName="password" type="password" autocomplete="current-password" />
+        </mat-form-field>
+        @if (error()) {
+          <p class="error-text">{{ error() }}</p>
+        }
+        <button mat-flat-button color="primary" type="submit" class="full-width" [disabled]="loading()">
+          @if (loading()) { <mat-spinner diameter="20" /> } @else { Ingresar }
+        </button>
+      </form>
+    </mat-card-content>
+    <mat-card-actions>
+      <a mat-button routerLink="/register">¿No tienes cuenta? Regístrate</a>
+    </mat-card-actions>
+  </mat-card>
+</div>

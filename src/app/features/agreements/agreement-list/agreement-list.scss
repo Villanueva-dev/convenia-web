@@ -1,0 +1,24 @@
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; h1 { margin: 0; } }
+mat-table { width: 100%; }
+.spinner-wrap { display: flex; justify-content: center; padding: 48px; }
+.empty-msg { text-align: center; color: #666; padding: 32px; }
+
+.student-card {
+  max-width: 480px;
+  margin-top: 8px;
+
+  mat-chip { margin-bottom: 8px; }
+}
+
+.empty-student {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 64px 32px;
+  color: var(--mat-sys-on-surface-variant);
+  text-align: center;
+
+  mat-icon { font-size: 48px; width: 48px; height: 48px; margin-bottom: 16px; }
+  p { margin: 0; font-size: 18px; }
+  small { margin-top: 8px; }
+}

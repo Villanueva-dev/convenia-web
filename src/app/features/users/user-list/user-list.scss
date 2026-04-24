@@ -1,0 +1,51 @@
+:host {
+  display: block;
+  padding: 0 24px 24px;
+}
+
+.page-toolbar {
+  margin: 0 -24px 16px;
+
+  .title { font-weight: 500; }
+  .spacer { flex: 1; }
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+mat-card { margin-bottom: 16px; }
+
+.form-card {
+  .form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+  }
+}
+
+.list-card {
+  .filter-row {
+    display: flex;
+    margin-bottom: 16px;
+
+    mat-form-field { min-width: 280px; }
+  }
+
+  table.full { width: 100%; }
+
+  .empty {
+    color: rgba(0, 0, 0, 0.5);
+    text-align: center;
+    padding: 16px 0;
+  }
+}

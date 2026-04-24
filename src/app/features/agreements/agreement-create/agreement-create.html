@@ -1,0 +1,118 @@
+<div class="page-header">
+  <a mat-icon-button routerLink="/agreements" aria-label="Volver"><mat-icon>arrow_back</mat-icon></a>
+  <h1>Nuevo convenio</h1>
+</div>
+
+<mat-card>
+  <mat-card-content>
+    @if (loadError()) {
+      <p class="error-msg" role="alert">{{ loadError() }}</p>
+    }
+    @if (loadingData()) {
+      <div class="spinner-center"><mat-spinner diameter="32" /></div>
+    }
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Estudiante</mat-label>
+          <mat-select formControlName="studentId">
+            @for (s of students(); track s.id) {
+              <mat-option [value]="s.id">{{ s.fullName }} — {{ s.documentNumber }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Empresa</mat-label>
+          <mat-select formControlName="companyId">
+            @for (c of companies(); track c.id) {
+              <mat-option [value]="c.id">{{ c.legalName }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Asesor académico</mat-label>
+          <mat-select formControlName="academicAdvisorId">
+            @for (u of advisors(); track u.id) {
+              <mat-option [value]="u.id">{{ u.email }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Tutor empresa</mat-label>
+          <mat-select formControlName="companyRepId">
+            @for (u of reps(); track u.id) {
+              <mat-option [value]="u.id">{{ u.email }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Modalidad</mat-label>
+          <mat-select formControlName="practiceModality">
+            <mat-option value="PROFESSIONAL">Práctica profesional</mat-option>
+            <mat-option value="SOCIAL">Práctica social</mat-option>
+            <mat-option value="RESEARCH">Práctica investigativa</mat-option>
+            <mat-option value="INTERNATIONAL">Práctica internacional</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Componente</mat-label>
+          <mat-select formControlName="practiceComponent">
+            <mat-option value="ACADEMIC">Académico</mat-option>
+            <mat-option value="SOCIAL">Social</mat-option>
+            <mat-option value="MANAGEMENT">Gestión</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo de contrato</mat-label>
+          <mat-select formControlName="contractType">
+            <mat-option value="EMPLOYMENT">Contrato laboral</mat-option>
+            <mat-option value="APPRENTICESHIP">Contrato de aprendizaje</mat-option>
+            <mat-option value="INTERNSHIP_AGREEMENT">Convenio de pasantía</mat-option>
+            <mat-option value="FRAMEWORK_AGREEMENT">Convenio marco</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Fecha inicio</mat-label>
+          <input matInput [matDatepicker]="startPicker" formControlName="startDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
+          <mat-datepicker #startPicker />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Fecha fin</mat-label>
+          <input matInput [matDatepicker]="endPicker" formControlName="endDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="endPicker" />
+          <mat-datepicker #endPicker />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Horas semanales (20–48)</mat-label>
+          <input matInput type="number" formControlName="weeklyHours" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Pago mensual (COP)</mat-label>
+          <input matInput type="number" formControlName="monthlyStipend" />
+        </mat-form-field>
+      </div>
+
+      @if (error()) {
+        <p class="error-msg" role="alert">{{ error() }}</p>
+      }
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" routerLink="/agreements">Cancelar</button>
+        <button mat-flat-button type="submit" [disabled]="form.invalid || loading()">
+          @if (loading()) { <mat-spinner diameter="20" /> } @else { Crear convenio }
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

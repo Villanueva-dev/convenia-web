@@ -1,0 +1,83 @@
+<div class="page-header">
+  <h1>Convenios</h1>
+  @if (!isStudent()) {
+    <a mat-flat-button routerLink="/agreements/new">
+      <mat-icon>add</mat-icon> Nuevo convenio
+    </a>
+  }
+</div>
+
+@if (isStudent()) {
+  @if (loading()) {
+    <div class="spinner-wrap"><mat-spinner /></div>
+  } @else if (agreements().length === 0) {
+    <div class="empty-student">
+      <mat-icon>assignment_late</mat-icon>
+      <p>No tienes un convenio registrado.</p>
+      <small>Contacta con secretaría para iniciar el proceso.</small>
+    </div>
+  } @else {
+    <mat-card class="student-card">
+      <mat-card-header>
+        <mat-card-title>Mi convenio de práctica</mat-card-title>
+        <mat-card-subtitle>{{ agreements()[0].companyName }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-chip highlighted>{{ statusLabel(agreements()[0].status) }}</mat-chip>
+        <p>{{ agreements()[0].startDate | date:'mediumDate' }} — {{ agreements()[0].endDate | date:'mediumDate' }}</p>
+      </mat-card-content>
+      <mat-card-actions>
+        <a mat-flat-button [routerLink]="['/agreements', agreements()[0].id]">Ver detalle</a>
+      </mat-card-actions>
+    </mat-card>
+  }
+} @else {
+  @if (loading()) {
+    <div class="spinner-wrap"><mat-spinner /></div>
+  } @else {
+    <mat-table [dataSource]="agreements()" class="mat-elevation-z2">
+      <ng-container matColumnDef="studentName">
+        <mat-header-cell *matHeaderCellDef>Estudiante</mat-header-cell>
+        <mat-cell *matCellDef="let a">{{ a.studentName }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="companyName">
+        <mat-header-cell *matHeaderCellDef>Empresa</mat-header-cell>
+        <mat-cell *matCellDef="let a">{{ a.companyName }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef>Estado</mat-header-cell>
+        <mat-cell *matCellDef="let a">
+          <mat-chip highlighted>{{ statusLabel(a.status) }}</mat-chip>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="startDate">
+        <mat-header-cell *matHeaderCellDef>Inicio</mat-header-cell>
+        <mat-cell *matCellDef="let a">{{ a.startDate | date:'mediumDate' }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="endDate">
+        <mat-header-cell *matHeaderCellDef>Fin</mat-header-cell>
+        <mat-cell *matCellDef="let a">{{ a.endDate | date:'mediumDate' }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <mat-header-cell *matHeaderCellDef></mat-header-cell>
+        <mat-cell *matCellDef="let a">
+          <a mat-icon-button [routerLink]="['/agreements', a.id]" aria-label="Ver detalle">
+            <mat-icon>chevron_right</mat-icon>
+          </a>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="columns" />
+      <mat-row *matRowDef="let row; columns: columns;" />
+    </mat-table>
+
+    @if (agreements().length === 0) {
+      <p class="empty-msg">No hay convenios registrados.</p>
+    }
+  }
+}
