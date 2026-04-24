@@ -2,8 +2,9 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 import { AgreementDocument, DocumentType } from '../models/agreement.models';
+import { environment } from '../../../environments/environment';
 
-const API = '/api/v1';
+const API = `${environment.apiBaseUrl}/api/v1`;
 
 /**
  * Handles uploaded documents of an agreement (CV, NIT, ARL, …).

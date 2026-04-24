@@ -3,8 +3,9 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
 import { AcademicProgram, AuthResponse, LoginRequest, RegisterRequest } from '../models/auth.models';
+import { environment } from '../../../environments/environment';
 
-const API = '';
+const API = environment.apiBaseUrl;
 const TOKEN_KEY = 'convenia_token';
 const USER_KEY = 'convenia_user';
 

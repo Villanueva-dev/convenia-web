@@ -5,8 +5,9 @@ import {
   CreateAgreementRequest, CreateVisitRequest,
   StudentSummary,
 } from '../models/agreement.models';
+import { environment } from '../../../environments/environment';
 
-const API = '/api/v1';
+const API = `${environment.apiBaseUrl}/api/v1`;
 
 @Injectable({ providedIn: 'root' })
 export class AgreementService {

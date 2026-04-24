@@ -1,8 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Company, CreateCompanyRequest, UpdateCompanyRequest } from '../models/company.models';
+import { environment } from '../../../environments/environment';
 
-const API = '/api/v1';
+const API = `${environment.apiBaseUrl}/api/v1`;
 
 @Injectable({ providedIn: 'root' })
 export class CompanyService {

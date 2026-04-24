@@ -2,8 +2,9 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 import { University } from '../models/university.models';
+import { environment } from '../../../environments/environment';
 
-const API = '/api/v1';
+const API = `${environment.apiBaseUrl}/api/v1`;
 
 /** Read-only directory of universities — used for ADMIN tenant pickers. */
 @Injectable({ providedIn: 'root' })

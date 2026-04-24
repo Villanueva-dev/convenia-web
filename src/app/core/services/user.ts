@@ -2,8 +2,9 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 import { AllowedRole, CreateUserRequest, UserSummary } from '../models/user.models';
+import { environment } from '../../../environments/environment';
 
-const API = '/api/v1';
+const API = `${environment.apiBaseUrl}/api/v1`;
 
 /**
  * User management operations (list by role, create managed accounts).
